@@ -95,7 +95,7 @@ const Analytics = () => {
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+      <div className="two-col">
         <div className="chart-container">
           <h3>Feedback by Category</h3>
           {categories?.data?.length > 0 ? (

@@ -48,7 +48,7 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+      <div className="two-col">
         <div className="card">
           <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Recent Feedback</h3>
           {data.recentFeedback?.length > 0 ? (

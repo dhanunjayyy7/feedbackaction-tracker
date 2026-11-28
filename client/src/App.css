@@ -838,3 +838,16 @@ tr:hover td {
   font-size: 13px;
   color: var(--text-secondary);
 }
+
+/* Responsive two-column layout (stacks on mobile) */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .two-col { grid-template-columns: 1fr; }
+  .page-header { flex-wrap: wrap; gap: 12px; }
+  .page-header .btn { width: 100%; }
+}
