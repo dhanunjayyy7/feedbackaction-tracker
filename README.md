@@ -6,7 +6,7 @@ Turn feedback into action. A feedback-to-action workflow where teams collect fee
 **Course:** Semester 3 — Backend Development (CIA-II)
 
 - **Live URL:** _to be added after deployment_
-- **Repo:** https://github.com/dhanunjayyy7-cpu/feedbackaction-tracker
+- **Repo:** https://github.com/dhanunjayyy7/feedbackaction-tracker
 
 ---
 
