@@ -4,7 +4,7 @@ Turn feedback into action: teams collect feedback, assign owners, move it throug
 
 - **Live:** https://feedbackaction-tracker.onrender.com
 - **Demo logins:** admin@feedbackaction.com / admin123 · sarah@feedbackaction.com / password123 (team lead) · emily@feedbackaction.com / password123 (member)
-- **Student:** Dhanunjay T (2102508679) — Sem 3 Backend Development, CIA-II
+- **Student:** Dhanunjay T — Sem 3 Backend Development, CIA-II
 
 ## Features (mapped to the brief)
 
