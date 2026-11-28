@@ -138,7 +138,9 @@ exports.updateStatus = async (req, res, next) => {
 
     await action.save();
     await action.populate('assignedTo', 'name email');
+    await action.populate('createdBy', 'name email');
     await action.populate('feedback', 'title category');
+    await action.populate('notes.addedBy', 'name email');
     res.json({ action });
   } catch (err) {
     next(err);
