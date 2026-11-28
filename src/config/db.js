@@ -1,48 +1,48 @@
 const mongoose = require('mongoose');
-const dns = require('node:dns');
 
-// On some Windows setups Node's bundled DNS resolver returns ECONNREFUSED on SRV lookups
-// against the system DNS, which breaks `mongodb+srv://` Atlas URIs. Force public resolvers.
-try {
-  dns.setServers(['1.1.1.1', '1.0.0.1', '8.8.8.8', '8.8.4.4']);
-} catch (e) {
-  // Non-fatal; the default resolver may still work.
-}
-
-// Cache the connection across serverless invocations (and local hot-reloads) so we
-// never open a new pool on every request. Stored on globalThis to survive module reloads.
+// Cache across reloads / serverless invocations so we reuse one connection + one
+// in-memory server instance.
 let cached = global._mongoose;
 if (!cached) {
-  cached = global._mongoose = { conn: null, promise: null };
+  cached = global._mongoose = { conn: null, promise: null, mem: null };
+}
+
+async function resolveUri() {
+  const useReal = process.env.MONGODB_URI && process.env.USE_MEMORY_DB !== 'true';
+  if (useReal) return process.env.MONGODB_URI;
+
+  // In-memory MongoDB: no external database or secrets required.
+  const { MongoMemoryServer } = require('mongodb-memory-server');
+  if (!cached.mem) {
+    cached.mem = await MongoMemoryServer.create();
+  }
+  return cached.mem.getUri();
 }
 
 const connectDB = async () => {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
-    const uri = process.env.MONGODB_URI;
-    if (!uri) throw new Error('MONGODB_URI is not set');
-
-    cached.promise = mongoose
-      .connect(uri, {
+    cached.promise = (async () => {
+      const uri = await resolveUri();
+      const m = await mongoose.connect(uri, {
         dbName: process.env.DB_NAME || 'feedbackaction',
         serverSelectionTimeoutMS: 15000
-      })
-      .then(async (m) => {
-        console.log(`MongoDB connected: ${m.connection.host} (db: ${m.connection.name})`);
-        if (process.env.ALLOW_SEED !== 'false') {
-          try {
-            const { seedIfEmpty } = require('../utils/seedData');
-            const res = await seedIfEmpty();
-            if (res.seeded) {
-              console.log(`Auto-seeded empty database: ${res.users} users, ${res.feedbacks} feedback, ${res.actions} actions`);
-            }
-          } catch (e) {
-            console.error('Auto-seed skipped:', e.message);
-          }
-        }
-        return m;
       });
+      console.log(`MongoDB connected (${cached.mem ? 'in-memory' : 'external'}, db: ${m.connection.name})`);
+      if (process.env.ALLOW_SEED !== 'false') {
+        try {
+          const { seedIfEmpty } = require('../utils/seedData');
+          const res = await seedIfEmpty();
+          if (res.seeded) {
+            console.log(`Auto-seeded: ${res.users} users, ${res.feedbacks} feedback, ${res.actions} actions`);
+          }
+        } catch (e) {
+          console.error('Auto-seed skipped:', e.message);
+        }
+      }
+      return m;
+    })();
   }
 
   cached.conn = await cached.promise;

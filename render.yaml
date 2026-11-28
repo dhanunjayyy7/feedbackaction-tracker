@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: feedbackaction-tracker
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm --prefix client install && CI=false npm --prefix client run build
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: USE_MEMORY_DB
+        value: "true"
+      - key: ALLOW_SEED
+        value: "true"
+      - key: JWT_SECRET
+        value: feedbackaction_demo_secret

@@ -9,7 +9,7 @@ const protect = async (req, res, next) => {
 
   try {
     const token = header.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'feedbackaction_demo_secret');
     req.user = await User.findById(decoded.id);
     if (!req.user) {
       return res.status(401).json({ message: 'User not found' });
